@@ -1,0 +1,55 @@
+name: Migraciones de base de datos
+
+# Aplica supabase/migrations a staging y luego a producción cuando cambian en main.
+# Producción usa el environment "production", que requiere aprobación del owner.
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    name: Migrar staging
+    runs-on: ubuntu-latest
+    environment: staging
+    # Variable de repositorio: se activa una vez configurados los proyectos de Supabase.
+    if: ${{ vars.SUPABASE_MIGRATIONS_ENABLED == 'true' }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase link --project-ref "${{ vars.SUPABASE_PROJECT_ID }}"
+      - run: npx supabase db push
+
+  production:
+    name: Migrar producción
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    if: ${{ github.ref == 'refs/heads/main' }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase link --project-ref "${{ vars.SUPABASE_PROJECT_ID }}"
+      - run: npx supabase db push
