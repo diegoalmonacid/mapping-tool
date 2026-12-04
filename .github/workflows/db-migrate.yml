@@ -22,9 +22,9 @@ jobs:
     environment: staging
     # Variable de repositorio: se activa una vez configurados los proyectos de Supabase.
     if: ${{ vars.SUPABASE_MIGRATIONS_ENABLED == 'true' }}
+    # Solo el token: el CLI crea un rol de login temporal (no hace falta la contraseña de la base).
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,7 +33,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx supabase link --project-ref "${{ vars.SUPABASE_PROJECT_ID }}"
-      - run: npx supabase db push
+      # --remote: desde el CLI 3, db push apunta a la base local por defecto.
+      # El proyecto vinculado se conecta por el pooler (IPv4), compatible con los runners.
+      - run: npx supabase db push --remote --yes
 
   production:
     name: Migrar producción
@@ -41,9 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     if: ${{ github.ref == 'refs/heads/main' }}
+    # Solo el token: el CLI crea un rol de login temporal (no hace falta la contraseña de la base).
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,4 +54,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx supabase link --project-ref "${{ vars.SUPABASE_PROJECT_ID }}"
-      - run: npx supabase db push
+      # --remote: desde el CLI 3, db push apunta a la base local por defecto.
+      # El proyecto vinculado se conecta por el pooler (IPv4), compatible con los runners.
+      - run: npx supabase db push --remote --yes
