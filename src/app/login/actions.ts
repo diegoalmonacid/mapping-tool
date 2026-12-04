@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type ActionResult, fail, fromZodError, ok } from "@/lib/actions/result";
+import { DEV_LOGIN_EMAIL, getDevLoginConfig, isDevLoginAlias } from "@/lib/auth/dev-login";
 import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { magicLinkSchema } from "@/lib/validation/auth";
 
@@ -15,7 +17,10 @@ export async function requestMagicLink(
   _prev: MagicLinkState,
   formData: FormData,
 ): Promise<MagicLinkState> {
-  const parsed = magicLinkSchema.safeParse({ email: formData.get("email") });
+  const rawEmail = formData.get("email");
+  if (isDevLoginAlias(rawEmail) && getDevLoginConfig()) return signInAsDevUser();
+
+  const parsed = magicLinkSchema.safeParse({ email: rawEmail });
   if (!parsed.success) return fromZodError(parsed.error);
 
   const headerList = await headers();
@@ -40,6 +45,51 @@ export async function requestMagicLink(
     return fail("No pudimos enviar el enlace. Intenta de nuevo.");
   }
   return ok({ email: parsed.data.email });
+}
+
+/** Botón "Entrar como admin": ingreso rápido de pruebas (ver src/lib/auth/dev-login.ts). */
+export async function devSignIn(): Promise<MagicLinkState> {
+  return signInAsDevUser();
+}
+
+/**
+ * Inicia sesión con el usuario de pruebas sin enviar correo: genera el enlace con la clave de
+ * servicio y lo verifica en el servidor, que deja la sesión en las cookies.
+ */
+async function signInAsDevUser(): Promise<MagicLinkState> {
+  const config = getDevLoginConfig();
+  if (!config) return fail("El ingreso rápido no está disponible en este entorno.");
+
+  const admin = createAdminClient(config.serviceRoleKey);
+  const { error: createError } = await admin.auth.admin.createUser({
+    email: DEV_LOGIN_EMAIL,
+    email_confirm: true,
+  });
+  if (createError && createError.code !== "email_exists") {
+    console.error("Ingreso rápido: no se pudo crear el usuario", { code: createError.code });
+    return fail("No se pudo iniciar el ingreso rápido.");
+  }
+
+  const { data, error } = await admin.auth.admin.generateLink({
+    type: "magiclink",
+    email: DEV_LOGIN_EMAIL,
+  });
+  if (error) {
+    console.error("Ingreso rápido: generateLink falló", { code: error.code });
+    return fail("No se pudo iniciar el ingreso rápido.");
+  }
+
+  const supabase = await createClient();
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    type: "magiclink",
+    token_hash: data.properties.hashed_token,
+  });
+  if (verifyError) {
+    console.error("Ingreso rápido: verifyOtp falló", { code: verifyError.code });
+    return fail("No se pudo iniciar el ingreso rápido.");
+  }
+
+  redirect(HOME_PATH);
 }
 
 export async function signOut(): Promise<void> {

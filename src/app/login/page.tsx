@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { LoginForm } from "@/components/auth/login-form";
+import { getDevLoginConfig } from "@/lib/auth/dev-login";
 
 export const metadata: Metadata = { title: "Entrar · Mapping Tool" };
 
@@ -15,7 +16,7 @@ export default function LoginPage() {
         </p>
       </div>
       <Suspense>
-        <LoginForm />
+        <LoginForm devLoginEnabled={getDevLoginConfig() !== null} />
       </Suspense>
     </main>
   );
