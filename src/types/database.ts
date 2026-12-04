@@ -248,12 +248,12 @@ export type Database = {
         Args: {
           p_client_name: string;
           p_description?: string;
+          p_id: string;
           p_name: string;
           p_source_format?: Database["public"]["Enums"]["format_type"];
           p_source_system?: string;
           p_target_format?: Database["public"]["Enums"]["format_type"];
           p_target_system?: string;
-          p_id: string;
         };
         Returns: undefined;
       };
