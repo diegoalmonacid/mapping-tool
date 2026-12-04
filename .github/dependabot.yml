@@ -8,6 +8,14 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 aún no es compatible con typescript-eslint / eslint-config-next
+      # (peer typescript <6.1.0). Actualizar a mano cuando lo soporten.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # lint-staged 17 requiere Node >=22.22.1. Actualizar a mano junto con Node.
+      - dependency-name: lint-staged
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
