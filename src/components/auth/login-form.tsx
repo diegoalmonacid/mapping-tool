@@ -3,16 +3,20 @@
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
-import { type MagicLinkState, requestMagicLink } from "@/app/login/actions";
+import { type MagicLinkState, devSignIn, requestMagicLink } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const LINK_ERROR = "El enlace no es válido o expiró. Pide uno nuevo.";
 
-export function LoginForm() {
+export function LoginForm({ devLoginEnabled = false }: { devLoginEnabled?: boolean }) {
   const [state, formAction, pending] = useActionState<MagicLinkState, FormData>(
     requestMagicLink,
+    null,
+  );
+  const [devState, devFormAction, devPending] = useActionState<MagicLinkState, FormData>(
+    devSignIn,
     null,
   );
   const searchParams = useSearchParams();
@@ -44,7 +48,7 @@ export function LoginForm() {
         <Input
           id="email"
           name="email"
-          type="email"
+          type={devLoginEnabled ? "text" : "email"}
           autoComplete="email"
           required
           aria-invalid={emailError ? true : undefined}
@@ -59,6 +63,28 @@ export function LoginForm() {
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Enviando…" : "Enviar enlace"}
       </Button>
+      {devLoginEnabled ? (
+        <div className="space-y-2 border-t pt-4">
+          <Button
+            type="submit"
+            variant="outline"
+            className="w-full"
+            formAction={devFormAction}
+            disabled={pending || devPending}
+          >
+            {devPending ? "Entrando…" : "Entrar como admin (pruebas)"}
+          </Button>
+          <p className="text-muted-foreground text-xs">
+            Solo en entornos de prueba: entra sin correo a un usuario compartido. También puedes
+            escribir «admin» como email.
+          </p>
+          {devState && !devState.ok ? (
+            <p role="alert" className="text-destructive text-sm">
+              {devState.error}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </form>
   );
 }
