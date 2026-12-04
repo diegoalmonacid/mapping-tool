@@ -71,24 +71,24 @@ Referencias `DM:` apuntan a `data-model.md` (`Entidad.campo`), `SA:` a
 
 ### Tests (escribir primero)
 
-- [ ] T019 [P] [US1] Test pgTAP `supabase/tests/02_integrations_fields.test.sql`: aislamiento entre dos usuarios en `integrations`, `formats`, `fields`; al insertar integración se crean 2 formatos; `unique (format_id, path)`; `unique (integration_id, side)`; checks de longitudes y `fields.max_length > 0`
-- [ ] T020 [P] [US1] Tests unitarios Zod en `src/lib/validation/integration.test.ts` y `src/lib/validation/field.test.ts`
-- [ ] T021 [P] [US1] Test e2e `tests/e2e/integrations.spec.ts`: crear integración, verla en listado como Borrador, buscar por cliente, editar, eliminar con confirmación de nombre
-- [ ] T022 [P] [US1] Test e2e `tests/e2e/fields.spec.ts`: agregar, editar, reordenar y eliminar campos; ruta duplicada muestra error; persistencia tras recargar; acceso a integración ajena → no encontrada
+- [x] T019 [P] [US1] Test pgTAP `supabase/tests/02_integrations_fields.test.sql`: aislamiento entre dos usuarios en `integrations`, `formats`, `fields`; al insertar integración se crean 2 formatos; `unique (format_id, path)`; `unique (integration_id, side)`; checks de longitudes y `fields.max_length > 0`
+- [x] T020 [P] [US1] Tests unitarios Zod en `src/lib/validation/integration.test.ts` y `src/lib/validation/field.test.ts`
+- [x] T021 [P] [US1] Test e2e `tests/e2e/integrations.spec.ts`: crear integración, verla en listado como Borrador, buscar por cliente, editar, eliminar con confirmación de nombre
+- [x] T022 [P] [US1] Test e2e `tests/e2e/fields.spec.ts`: agregar, editar, reordenar y eliminar campos; ruta duplicada muestra error; persistencia tras recargar; acceso a integración ajena → no encontrada
 
 ### Implementación
 
-- [ ] T023 [US1] Migración `supabase/migrations/<ts>_integrations_formats_fields.sql`: enums `integration_status`, `format_side`, `format_type`, `field_data_type`; tablas `integrations` (DM: `integrations.name`, `integrations.client_name`, `integrations.description`, `integrations.status`, `integrations.version`, `integrations.status_changed_at`), `formats` (DM: `formats.side`, `formats.system_name`, `formats.format_type`), `fields` (DM: `fields.name`, `fields.path`, `fields.data_type`, `fields.is_required`, `fields.max_length`, `fields.pattern`, `fields.description`, `fields.example`, `fields.position`); trigger que crea los dos formatos; función `reorder_fields`; índices y RLS según DM § Seguridad
-- [ ] T024 [US1] Regenerar `src/types/database.ts`
-- [ ] T025 [P] [US1] Tipos y etiquetas de dominio en `src/lib/domain/types.ts` y `src/lib/domain/labels.ts` (enums en español)
-- [ ] T026 [P] [US1] Esquemas Zod en `src/lib/validation/integration.ts` y `src/lib/validation/field.ts` alineados a DM (límites de `integrations.*`, `formats.*`, `fields.*`)
-- [ ] T027 [US1] Consultas server-side en `src/lib/data/integrations.ts` (listar con búsqueda, obtener detalle con formatos) y `src/lib/data/fields.ts`
-- [ ] T028 [US1] Server Actions de integraciones en `src/app/(app)/integrations/actions.ts`: `createIntegration`, `updateIntegration`, `deleteIntegration` (SA § Integraciones)
-- [ ] T029 [US1] Server Actions de campos en `src/app/(app)/integrations/[id]/formats/actions.ts`: `createField`, `updateField`, `deleteField` (sin advertencia de mapeos aún), `reorderFields` (SA § Campos)
-- [ ] T030 [P] [US1] Listado `src/app/(app)/integrations/page.tsx` con búsqueda, estado, versión, fecha (FR-006; pendientes se suman en US2) y componentes en `src/components/integrations/`
-- [ ] T031 [P] [US1] Formulario de alta/edición `src/components/integrations/integration-form.tsx` y página `src/app/(app)/integrations/new/page.tsx`
-- [ ] T032 [US1] Detalle `src/app/(app)/integrations/[id]/page.tsx` con resumen, navegación a formatos y eliminar (diálogo de confirmación por nombre)
-- [ ] T033 [US1] Editor de campos `src/app/(app)/integrations/[id]/formats/[side]/page.tsx` + `src/components/fields/field-table.tsx`, `field-form-dialog.tsx` con reordenar (subir/bajar accesible por teclado)
+- [x] T023 [US1] Migración `supabase/migrations/<ts>_integrations_formats_fields.sql`: enums `integration_status`, `format_side`, `format_type`, `field_data_type`; tablas `integrations` (DM: `integrations.name`, `integrations.client_name`, `integrations.description`, `integrations.status`, `integrations.version`, `integrations.status_changed_at`), `formats` (DM: `formats.side`, `formats.system_name`, `formats.format_type`), `fields` (DM: `fields.name`, `fields.path`, `fields.data_type`, `fields.is_required`, `fields.max_length`, `fields.pattern`, `fields.description`, `fields.example`, `fields.position`); trigger que crea los dos formatos; función `reorder_fields`; índices y RLS según DM § Seguridad
+- [x] T024 [US1] Regenerar `src/types/database.ts`
+- [x] T025 [P] [US1] Tipos y etiquetas de dominio en `src/lib/domain/types.ts` y `src/lib/domain/labels.ts` (enums en español)
+- [x] T026 [P] [US1] Esquemas Zod en `src/lib/validation/integration.ts` y `src/lib/validation/field.ts` alineados a DM (límites de `integrations.*`, `formats.*`, `fields.*`)
+- [x] T027 [US1] Consultas server-side en `src/lib/data/integrations.ts` (listar con búsqueda, obtener detalle con formatos) y `src/lib/data/fields.ts`
+- [x] T028 [US1] Server Actions de integraciones en `src/app/(app)/integrations/actions.ts`: `createIntegration`, `updateIntegration`, `deleteIntegration` (SA § Integraciones)
+- [x] T029 [US1] Server Actions de campos en `src/app/(app)/integrations/[id]/formats/actions.ts`: `createField`, `updateField`, `deleteField` (sin advertencia de mapeos aún), `reorderFields` (SA § Campos)
+- [x] T030 [P] [US1] Listado `src/app/(app)/integrations/page.tsx` con búsqueda, estado, versión, fecha (FR-006; pendientes se suman en US2) y componentes en `src/components/integrations/`
+- [x] T031 [P] [US1] Formulario de alta/edición `src/components/integrations/integration-form.tsx` y página `src/app/(app)/integrations/new/page.tsx`
+- [x] T032 [US1] Detalle `src/app/(app)/integrations/[id]/page.tsx` con resumen, navegación a formatos y eliminar (diálogo de confirmación por nombre)
+- [x] T033 [US1] Editor de campos `src/app/(app)/integrations/[id]/formats/[side]/page.tsx` + `src/components/fields/field-table.tsx`, `field-form-dialog.tsx` con reordenar (subir/bajar accesible por teclado)
 
 **Checkpoint**: US1 funcional y demostrable de forma independiente
 

@@ -23,6 +23,153 @@ export type Database = {
   };
   public: {
     Tables: {
+      fields: {
+        Row: {
+          created_at: string;
+          data_type: Database["public"]["Enums"]["field_data_type"];
+          description: string | null;
+          example: string | null;
+          format_id: string;
+          id: string;
+          is_required: boolean;
+          max_length: number | null;
+          name: string;
+          path: string;
+          pattern: string | null;
+          position: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          data_type?: Database["public"]["Enums"]["field_data_type"];
+          description?: string | null;
+          example?: string | null;
+          format_id: string;
+          id?: string;
+          is_required?: boolean;
+          max_length?: number | null;
+          name: string;
+          path: string;
+          pattern?: string | null;
+          position: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          data_type?: Database["public"]["Enums"]["field_data_type"];
+          description?: string | null;
+          example?: string | null;
+          format_id?: string;
+          id?: string;
+          is_required?: boolean;
+          max_length?: number | null;
+          name?: string;
+          path?: string;
+          pattern?: string | null;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "fields_format_id_fkey";
+            columns: ["format_id"];
+            isOneToOne: false;
+            referencedRelation: "formats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      formats: {
+        Row: {
+          created_at: string;
+          format_type: Database["public"]["Enums"]["format_type"];
+          id: string;
+          integration_id: string;
+          side: Database["public"]["Enums"]["format_side"];
+          system_name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          format_type?: Database["public"]["Enums"]["format_type"];
+          id?: string;
+          integration_id: string;
+          side: Database["public"]["Enums"]["format_side"];
+          system_name: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          format_type?: Database["public"]["Enums"]["format_type"];
+          id?: string;
+          integration_id?: string;
+          side?: Database["public"]["Enums"]["format_side"];
+          system_name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "formats_integration_id_fkey";
+            columns: ["integration_id"];
+            isOneToOne: false;
+            referencedRelation: "integrations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      integrations: {
+        Row: {
+          client_name: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          name: string;
+          status: Database["public"]["Enums"]["integration_status"];
+          status_changed_at: string;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_name: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name: string;
+          status?: Database["public"]["Enums"]["integration_status"];
+          status_changed_at?: string;
+          updated_at?: string;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          client_name?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          status?: Database["public"]["Enums"]["integration_status"];
+          status_changed_at?: string;
+          updated_at?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integrations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workspace_members: {
         Row: {
           created_at: string;
@@ -77,9 +224,46 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_integration: {
+        Args: {
+          p_client_name: string;
+          p_description?: string;
+          p_name: string;
+          p_source_format?: Database["public"]["Enums"]["format_type"];
+          p_source_system?: string;
+          p_target_format?: Database["public"]["Enums"]["format_type"];
+          p_target_system?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      has_format_access: { Args: { p_format_id: string }; Returns: boolean };
+      has_integration_access: { Args: { p_integration_id: string }; Returns: boolean };
       is_workspace_member: { Args: { ws: string }; Returns: boolean };
+      reorder_fields: {
+        Args: { p_format_id: string; p_ordered_ids: string[] };
+        Returns: undefined;
+      };
+      update_integration: {
+        Args: {
+          p_client_name: string;
+          p_description?: string;
+          p_name: string;
+          p_source_format?: Database["public"]["Enums"]["format_type"];
+          p_source_system?: string;
+          p_target_format?: Database["public"]["Enums"]["format_type"];
+          p_target_system?: string;
+          p_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
+      field_data_type:
+        "string" | "integer" | "decimal" | "date" | "datetime" | "boolean" | "object" | "array";
+      format_side: "source" | "target";
+      format_type: "json" | "xml" | "csv" | "fixed_width" | "excel" | "other";
+      integration_status: "draft" | "in_review" | "agreed";
       workspace_role: "owner" | "member";
     };
     CompositeTypes: {
@@ -195,6 +379,19 @@ export const Constants = {
   },
   public: {
     Enums: {
+      field_data_type: [
+        "string",
+        "integer",
+        "decimal",
+        "date",
+        "datetime",
+        "boolean",
+        "object",
+        "array",
+      ],
+      format_side: ["source", "target"],
+      format_type: ["json", "xml", "csv", "fixed_width", "excel", "other"],
+      integration_status: ["draft", "in_review", "agreed"],
       workspace_role: ["owner", "member"],
     },
   },

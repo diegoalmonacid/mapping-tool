@@ -24,9 +24,20 @@ describe("ActionResult helpers", () => {
     });
   });
 
-  it.each(["PGRST116", "42501"])("fromDbError(%s) no revela existencia", (code) => {
-    expect(fromDbError({ code })).toEqual({ ok: false, error: NOT_FOUND });
+  it("fromZodError usa la ruta completa para objetos anidados", () => {
+    const schema = z.object({ source: z.object({ systemName: z.string().min(1, "Requerido") }) });
+    const parsed = schema.safeParse({ source: { systemName: "" } });
+    expect(fromZodError(parsed.error!)).toMatchObject({
+      fieldErrors: { "source.systemName": ["Requerido"] },
+    });
   });
+
+  it.each(["PGRST116", "42501", "P0002", "22P02"])(
+    "fromDbError(%s) no revela existencia",
+    (code) => {
+      expect(fromDbError({ code })).toEqual({ ok: false, error: NOT_FOUND });
+    },
+  );
 
   it("fromDbError(23505) asigna el error al campo único", () => {
     expect(fromDbError({ code: "23505" }, { field: "path", message: "La ruta ya existe" })).toEqual(
