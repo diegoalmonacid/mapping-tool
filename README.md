@@ -19,7 +19,9 @@ cp .env.example .env.local   # completar valores
 npm run dev
 ```
 
-Supabase local: `npm run db:start` (requiere Docker) imprime la URL y las keys.
+Supabase local: `npm run db:start` (requiere Docker) imprime la URL y las keys. Los emails de
+login llegan a Mailpit (http://127.0.0.1:54324). `npm run db:reset` recarga migraciones y el seed
+con el usuario `demo@example.com`.
 
 ## Calidad
 
