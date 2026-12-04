@@ -26,10 +26,10 @@ Referencias `DM:` apuntan a `data-model.md` (`Entidad.campo`), `SA:` a
 
 **Purpose**: dependencias y configuración que faltan sobre el bootstrap
 
-- [ ] T001 Instalar `exceljs`, `@tanstack/react-table` y componentes shadcn/ui necesarios (input, label, textarea, select, dialog, alert-dialog, table, badge, command, popover, tabs, sonner, skeleton, dropdown-menu) en `package.json` y `src/components/ui/`
-- [ ] T002 [P] Crear `src/lib/env.ts` que valide con Zod `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y actualizar `.env.example`
-- [ ] T003 [P] Configurar `supabase/config.jsonc`: `site_url` y `additional_redirect_urls` para `http://localhost:3000/auth/confirm`, plantilla de magic link con `token_hash` en `supabase/templates/magic_link.html`
-- [ ] T004 [P] Agregar job e2e con Supabase local en `.github/workflows/ci.yml` (`supabase start`, exportar URL/keys a env, `npm run build`, `npm run test:e2e`) y helper de Mailpit en `tests/e2e/support/mailpit.ts`
+- [x] T001 Instalar `exceljs`, `@tanstack/react-table` y componentes shadcn/ui necesarios (input, label, textarea, select, dialog, alert-dialog, table, badge, command, popover, tabs, sonner, skeleton, dropdown-menu) en `package.json` y `src/components/ui/`
+- [x] T002 [P] Crear `src/lib/env.ts` que valide con Zod `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y actualizar `.env.example`
+- [x] T003 [P] Configurar `supabase/config.jsonc`: `site_url` y `additional_redirect_urls` para `http://localhost:3000/auth/confirm`, plantilla de magic link con `token_hash` en `supabase/templates/magic_link.html`
+- [x] T004 [P] Agregar job e2e con Supabase local en `.github/workflows/ci.yml` (`supabase start`, exportar URL/keys a env, `npm run build`, `npm run test:e2e`) y helper de Mailpit en `tests/e2e/support/mailpit.ts`
 
 ---
 
@@ -41,23 +41,23 @@ Referencias `DM:` apuntan a `data-model.md` (`Entidad.campo`), `SA:` a
 
 ### Tests (escribir primero)
 
-- [ ] T005 [P] Test pgTAP en `supabase/tests/01_workspaces.test.sql`: al crear un usuario se crea un workspace y membresía `owner` (DM: `workspaces.name`, `workspace_members.role`); un usuario no ve workspaces ajenos; `anon` no ve nada
-- [ ] T006 [P] Test e2e en `tests/e2e/auth.spec.ts`: sin sesión `/integrations` redirige a `/login`; pedir magic link, abrirlo desde Mailpit, aterrizar en `/integrations`; cerrar sesión
-- [ ] T007 [P] Tests unitarios de `src/lib/validation/auth.test.ts` (email válido/inválido)
+- [x] T005 [P] Test pgTAP en `supabase/tests/01_workspaces.test.sql`: al crear un usuario se crea un workspace y membresía `owner` (DM: `workspaces.name`, `workspace_members.role`); un usuario no ve workspaces ajenos; `anon` no ve nada
+- [x] T006 [P] Test e2e en `tests/e2e/auth.spec.ts`: sin sesión `/integrations` redirige a `/login`; pedir magic link, abrirlo desde Mailpit, aterrizar en `/integrations`; cerrar sesión
+- [x] T007 [P] Tests unitarios de `src/lib/validation/auth.test.ts` (email válido/inválido)
 
 ### Implementación
 
-- [ ] T008 Migración `supabase/migrations/<ts>_foundation.sql`: enum `workspace_role`, tablas `workspaces` y `workspace_members` (DM: `workspaces.*`, `workspace_members.*`), trigger genérico `set_updated_at()`, función `is_workspace_member(ws)` security definer, función/trigger `handle_new_user()` + `on_auth_user_created`, RLS y políticas de select
-- [ ] T009 Regenerar `src/types/database.ts` con `npm run db:types`
-- [ ] T010 [P] Clientes Supabase en `src/lib/supabase/server.ts` (cookies de `next/headers`), `src/lib/supabase/client.ts` (navegador) y `src/lib/supabase/proxy.ts` (`updateSession`)
-- [ ] T011 `src/proxy.ts`: exporta `proxy` que llama a `updateSession`, redirige a `/login` sin sesión en rutas protegidas (RT) y `config.matcher` que excluye estáticos
-- [ ] T012 [P] `src/lib/auth/require-user.ts`: obtiene el usuario con `auth.getUser()` o redirige a `/login`; variante para Route Handlers que devuelve 401
-- [ ] T013 [P] `src/lib/actions/result.ts` con tipo `ActionResult` y helpers (`ok`, `fail`, `fromZodError`, mapeo de errores de Postgres/RLS a "No encontrado") según SA
-- [ ] T014 Login: `src/lib/validation/auth.ts`, `src/app/login/actions.ts` (`requestMagicLink`, `signOut` — SA § Auth) y `src/app/login/page.tsx` con estado "revisa tu correo"
-- [ ] T015 `src/app/auth/confirm/route.ts`: soporta `token_hash`+`type` (`verifyOtp`) y `code` (`exchangeCodeForSession`), redirige a `/integrations` o a `/login?error=…`
-- [ ] T016 Layout autenticado `src/app/(app)/layout.tsx` con header (nombre del producto, email del usuario dentro de `<Suspense>`, botón salir) y `src/app/page.tsx` que redirige según sesión
-- [ ] T017 `src/app/(app)/integrations/page.tsx` provisional (estado vacío) para que el login tenga destino
-- [ ] T018 `supabase/seed.sql` con usuario demo local (solo desarrollo) y documentar en `README.md`
+- [x] T008 Migración `supabase/migrations/<ts>_foundation.sql`: enum `workspace_role`, tablas `workspaces` y `workspace_members` (DM: `workspaces.*`, `workspace_members.*`), trigger genérico `set_updated_at()`, función `is_workspace_member(ws)` security definer, función/trigger `handle_new_user()` + `on_auth_user_created`, RLS y políticas de select
+- [x] T009 Regenerar `src/types/database.ts` con `npm run db:types`
+- [x] T010 [P] Clientes Supabase en `src/lib/supabase/server.ts` (cookies de `next/headers`), `src/lib/supabase/client.ts` (navegador) y `src/lib/supabase/proxy.ts` (`updateSession`)
+- [x] T011 `src/proxy.ts`: exporta `proxy` que llama a `updateSession`, redirige a `/login` sin sesión en rutas protegidas (RT) y `config.matcher` que excluye estáticos
+- [x] T012 [P] `src/lib/auth/require-user.ts`: obtiene el usuario con `auth.getUser()` o redirige a `/login`; variante para Route Handlers que devuelve 401
+- [x] T013 [P] `src/lib/actions/result.ts` con tipo `ActionResult` y helpers (`ok`, `fail`, `fromZodError`, mapeo de errores de Postgres/RLS a "No encontrado") según SA
+- [x] T014 Login: `src/lib/validation/auth.ts`, `src/app/login/actions.ts` (`requestMagicLink`, `signOut` — SA § Auth) y `src/app/login/page.tsx` con estado "revisa tu correo"
+- [x] T015 `src/app/auth/confirm/route.ts`: soporta `token_hash`+`type` (`verifyOtp`) y `code` (`exchangeCodeForSession`), redirige a `/integrations` o a `/login?error=…`
+- [x] T016 Layout autenticado `src/app/(app)/layout.tsx` con header (nombre del producto, email del usuario dentro de `<Suspense>`, botón salir) y `src/app/page.tsx` que redirige según sesión
+- [x] T017 `src/app/(app)/integrations/page.tsx` provisional (estado vacío) para que el login tenga destino
+- [x] T018 `supabase/seed.sql` con usuario demo local (solo desarrollo) y documentar en `README.md`
 
 **Checkpoint**: login/logout funcionan local y en CI; RLS base probado
 

@@ -39,14 +39,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Levantar Supabase local (aplica migraciones)
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Levantar Supabase local (aplica migraciones y seed)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,mailpit
       - name: Tests pgTAP (esquema y RLS)
         run: npx supabase test db
-      - name: Verificar que los tipos generados están al día
+      - name: Generar tipos de la base
+        run: npx supabase gen types typescript --local > generated-database.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: database-types
+          path: generated-database.ts
+          retention-days: 7
+      - name: Verificar que src/types/database.ts está al día
         run: |
-          npx supabase gen types typescript --local > /tmp/database.ts
-          if [ -f src/types/database.ts ]; then diff -u src/types/database.ts /tmp/database.ts; fi
+          npx prettier --write generated-database.ts src/types/database.ts > /dev/null
+          diff -u src/types/database.ts generated-database.ts || {
+            echo "::error::src/types/database.ts no coincide con las migraciones. Ejecuta 'npm run db:types' (o descarga el artefacto database-types)."
+            exit 1
+          }
 
   e2e:
     name: Tests e2e (Playwright)
@@ -58,6 +69,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Levantar Supabase local (auth, API y Mailpit)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Exportar URL y key de Supabase local
+        run: |
+          npx supabase status -o json > /tmp/supabase.json
+          echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r '.API_URL' /tmp/supabase.json)" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r '.PUBLISHABLE_KEY // .ANON_KEY' /tmp/supabase.json)" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
