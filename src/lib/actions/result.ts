@@ -17,14 +17,19 @@ export function fail(error: string, fieldErrors?: Record<string, string[]>): Act
   return fieldErrors ? { ok: false, error, fieldErrors } : { ok: false, error };
 }
 
+/** Agrupa los errores por ruta del campo (`name`, `source.systemName`). */
 export function fromZodError(error: z.ZodError): ActionResult<never> {
-  const { fieldErrors, formErrors } = z.flattenError(error);
-  const cleaned = Object.fromEntries(
-    Object.entries(fieldErrors).filter((entry): entry is [string, string[]] =>
-      Array.isArray(entry[1]),
-    ),
-  );
-  return fail(formErrors[0] ?? "Revisa los datos ingresados", cleaned);
+  const fieldErrors: Record<string, string[]> = {};
+  let formError: string | undefined;
+  for (const issue of error.issues) {
+    if (issue.path.length === 0) {
+      formError ??= issue.message;
+      continue;
+    }
+    const key = issue.path.join(".");
+    (fieldErrors[key] ??= []).push(issue.message);
+  }
+  return fail(formError ?? "Revisa los datos ingresados", fieldErrors);
 }
 
 type PostgrestLikeError = { code?: string; message?: string };
@@ -38,8 +43,10 @@ export function fromDbError(
   uniqueField?: { field: string; message: string },
 ): ActionResult<never> {
   switch (error.code) {
-    case "PGRST116":
-    case "42501":
+    case "PGRST116": // .single() sin filas
+    case "42501": // RLS / privilegios
+    case "P0002": // no_data_found lanzado por funciones
+    case "22P02": // uuid inválido
       return fail(NOT_FOUND);
     case "23505":
       return uniqueField

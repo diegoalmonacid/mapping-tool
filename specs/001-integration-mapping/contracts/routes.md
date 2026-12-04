@@ -8,6 +8,7 @@
 | `/integrations`                             | sesión  | Listado con búsqueda, estado, versión, pendientes, fecha                         | FR-006      |
 | `/integrations/new`                         | sesión  | Alta de integración con sistemas de origen y destino                             | US1, FR-005 |
 | `/integrations/[id]`                        | sesión  | Resumen, estado y acciones (cambiar estado, reabrir, exportar, editar, eliminar) | US4         |
+| `/integrations/[id]/edit`                   | sesión  | Edición de nombre, cliente, descripción y sistemas de origen/destino             | US1, FR-005 |
 | `/integrations/[id]/formats/source`         | sesión  | Campos de origen: alta, edición, orden, eliminación, pegar filas                 | US1, US5    |
 | `/integrations/[id]/formats/target`         | sesión  | Ídem para destino                                                                | US1, US5    |
 | `/integrations/[id]/mapping`                | sesión  | Editor de mapeo con pendientes, filtro y advertencias                            | US2         |

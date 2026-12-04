@@ -55,7 +55,10 @@ Alta automática: trigger `on_auth_user_created` (after insert en `auth.users`) 
 | `created_at`, `updated_at` | timestamptz                    |                           |
 
 Al insertar una integración, un trigger crea sus dos `formats` (source y target) vacíos para
-garantizar FR-007.
+garantizar FR-007. Las funciones `create_integration(...)` y `update_integration(...)`
+(`security invoker`, respetan RLS) guardan la integración y los sistemas de origen/destino en una
+sola transacción. Los formatos no se insertan ni eliminan desde el cliente (solo vía trigger y
+cascada) y solo `system_name`/`format_type` son editables.
 
 ### formats
 
