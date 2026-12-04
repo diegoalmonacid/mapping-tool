@@ -23,7 +23,8 @@ select is(
   'al crear un usuario se crea su membresía owner'
 );
 select is(
-  (select count(*)::int from public.workspaces),
+  (select count(distinct workspace_id)::int from public.workspace_members
+   where user_id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')),
   2,
   'se crea un workspace por usuario'
 );
@@ -51,7 +52,12 @@ select is(public.is_workspace_member((select id from public.workspaces limit 1))
 reset role;
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-select is((select count(*)::int from public.workspaces), 0, 'anon no ve workspaces');
+select throws_ok(
+  $$select count(*) from public.workspaces$$,
+  '42501',
+  null,
+  'anon no tiene acceso a workspaces'
+);
 
 select * from finish();
 rollback;
