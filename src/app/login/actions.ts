@@ -4,7 +4,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type ActionResult, fail, fromZodError, ok } from "@/lib/actions/result";
-import { DEV_LOGIN_EMAIL, getDevLoginConfig, isDevLoginAlias } from "@/lib/auth/dev-login";
+import {
+  DEV_LOGIN_EMAIL,
+  describeAuthError,
+  getDevLoginConfig,
+  isDevLoginAlias,
+} from "@/lib/auth/dev-login";
 import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -90,16 +95,6 @@ async function signInAsDevUser(): Promise<MagicLinkState> {
   }
 
   redirect(HOME_PATH);
-}
-
-/** Datos de diagnóstico de un error de Supabase Auth (nunca incluye claves ni tokens). */
-function describeAuthError(error: {
-  name?: string;
-  status?: number;
-  code?: string;
-  message: string;
-}) {
-  return { name: error.name, status: error.status, code: error.code, message: error.message };
 }
 
 export async function signOut(): Promise<void> {

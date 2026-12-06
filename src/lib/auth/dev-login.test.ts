@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DEV_LOGIN_ALIAS, getDevLoginConfig, isDevLoginAlias } from "./dev-login";
+import {
+  DEV_LOGIN_ALIAS,
+  describeAuthError,
+  getDevLoginConfig,
+  isDevLoginAlias,
+} from "./dev-login";
 
 const base = {
   DEV_LOGIN_ENABLED: "true",
@@ -25,6 +30,12 @@ describe("getDevLoginConfig", () => {
     expect(getDevLoginConfig({ ...base, DEV_LOGIN_ENABLED: flag })).toBeNull();
   });
 
+  it("quita espacios y saltos de línea pegados dentro de la clave", () => {
+    expect(
+      getDevLoginConfig({ ...base, SUPABASE_SERVICE_ROLE_KEY: " sb_secret_ab\ncd\r\n " }),
+    ).toEqual({ serviceRoleKey: "sb_secret_abcd" });
+  });
+
   it("requiere la clave de servicio", () => {
     expect(getDevLoginConfig({ ...base, SUPABASE_SERVICE_ROLE_KEY: " " })).toBeNull();
   });
@@ -41,5 +52,23 @@ describe("isDevLoginAlias", () => {
 
   it("expone el alias", () => {
     expect(DEV_LOGIN_ALIAS).toBe("admin");
+  });
+});
+
+describe("describeAuthError", () => {
+  it("oculta la clave y el header Authorization del mensaje", () => {
+    const result = describeAuthError({
+      name: "AuthRetryableFetchError",
+      status: 0,
+      message: 'Headers.append: "Bearer sb_secret_AAA\nBBB" is an invalid header value.',
+    });
+    expect(result.message).not.toMatch(/AAA|BBB/);
+    expect(result).toMatchObject({ name: "AuthRetryableFetchError", status: 0 });
+  });
+
+  it("conserva mensajes sin secretos", () => {
+    expect(describeAuthError({ message: "User already registered" }).message).toBe(
+      "User already registered",
+    );
   });
 });
