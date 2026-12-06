@@ -66,7 +66,7 @@ async function signInAsDevUser(): Promise<MagicLinkState> {
     email_confirm: true,
   });
   if (createError && createError.code !== "email_exists") {
-    console.error("Ingreso rápido: no se pudo crear el usuario", { code: createError.code });
+    console.error("Ingreso rápido: no se pudo crear el usuario", describeAuthError(createError));
     return fail("No se pudo iniciar el ingreso rápido.");
   }
 
@@ -75,7 +75,7 @@ async function signInAsDevUser(): Promise<MagicLinkState> {
     email: DEV_LOGIN_EMAIL,
   });
   if (error) {
-    console.error("Ingreso rápido: generateLink falló", { code: error.code });
+    console.error("Ingreso rápido: generateLink falló", describeAuthError(error));
     return fail("No se pudo iniciar el ingreso rápido.");
   }
 
@@ -85,11 +85,21 @@ async function signInAsDevUser(): Promise<MagicLinkState> {
     token_hash: data.properties.hashed_token,
   });
   if (verifyError) {
-    console.error("Ingreso rápido: verifyOtp falló", { code: verifyError.code });
+    console.error("Ingreso rápido: verifyOtp falló", describeAuthError(verifyError));
     return fail("No se pudo iniciar el ingreso rápido.");
   }
 
   redirect(HOME_PATH);
+}
+
+/** Datos de diagnóstico de un error de Supabase Auth (nunca incluye claves ni tokens). */
+function describeAuthError(error: {
+  name?: string;
+  status?: number;
+  code?: string;
+  message: string;
+}) {
+  return { name: error.name, status: error.status, code: error.code, message: error.message };
 }
 
 export async function signOut(): Promise<void> {
